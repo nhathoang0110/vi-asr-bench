@@ -1,0 +1,33 @@
+[project]
+name = "vi-asr-bench"
+version = "0.1.0"
+description = "Bộ công cụ đánh giá nhận dạng giọng nói tiếng Việt, tái lập được bằng một lệnh"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Nguyen Nhat Hoang" }]
+dependencies = [
+    "jiwer>=3.0",
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+# Tải các tập test và dev từ nguồn gốc
+data = ["huggingface_hub>=0.34", "soundfile>=0.13", "pyarrow>=15", "soxr>=0.5"]
+# httpx: các test adapter API giả lập mạng bằng httpx.MockTransport
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[project.urls]
+Repository = "https://github.com/nhathoang0110/vi-asr-bench"
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["vi_asr_bench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

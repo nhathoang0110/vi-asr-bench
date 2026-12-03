@@ -1,0 +1,7 @@
+# Môi trường chung của các adapter gọi API trả phí: không cần torch.
+httpx>=0.27
+soundfile>=0.13
+# Phần lõi của harness (chính harness được cài riêng, không kéo phụ thuộc)
+jiwer>=3.0
+numpy>=1.26
+pyyaml>=6.0

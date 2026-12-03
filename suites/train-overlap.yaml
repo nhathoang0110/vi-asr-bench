@@ -1,0 +1,87 @@
+# Cờ "trùng nguồn train": model -> đơn vị của suite -> căn cứ, theo công bố của chính tác giả.
+# Cờ chỉ được in trong bảng (dấu †); nó không đổi điểm số hay thứ hạng (docs/benchmark-rules.md, mục 8).
+# Card không nói dùng split nào thì vẫn gắn cờ: cùng nguồn là đủ.
+# Các model card được đọc ngày 2026-11-24; card của các model thêm từ dòng viegem-asr trở xuống đọc ngày 2026-12-02.
+overlaps:
+  parakeet-ctc-0.6b-vi:
+    cv17: &parakeet "card, mục Training Dataset: Common Voice Corpus 20.0, VietMed-L (16h), LSVSC, FLEURS, InfoRe 2, FOSD, VAIS, VLSP 2020, VSV-1100"
+    fleurs: *parakeet
+    lsvsc: *parakeet
+    vietmed: *parakeet
+  chunkformer-large-vie:
+    bud500: "metadata của card (Datasets used to train): viVoice, VietSpeech, viet_bud500; danh sách đầy đủ nằm ở dataset.tsv của repo, chưa đối chiếu"
+  zipformer-30m-rnnt-6000h:
+    bud500: &zipformer "card: VLSP2020/2021/2023, FPT, VIET_BUD500, VietSpeech, FLEURS, VietMed_Labeled, Sub-GigaSpeech2-Vi, ViVoice, Sub-PhoAudioBook"
+    fleurs: *zipformer
+    gigaspeech2: *zipformer
+    vietmed: *zipformer
+    phoaudiobook: *zipformer
+  zipformer-30m-rnnt-streaming-6000h:
+    bud500: *zipformer
+    fleurs: *zipformer
+    gigaspeech2: *zipformer
+    vietmed: *zipformer
+    phoaudiobook: *zipformer
+  eliana-asr-1.0-vi:
+    bud500: &eliana "model card (Training data): split train của cả 8 nguồn nhóm A; câu train trùng tập test hoặc dev (theo văn bản và dấu vân tay audio) đã bị loại"
+    cv17: *eliana
+    fleurs: *eliana
+    gigaspeech2: *eliana
+    lsvsc: *eliana
+    phoaudiobook: *eliana
+    vimd: *eliana
+    vivos: *eliana
+  gipformer-1.5:
+    domain-block: "bốn tập chuyên ngành do chính nhóm làm model này phát hành; tác giả không công bố dữ liệu train"
+  viegem-asr:
+    bud500: &viegem "card, mục Training data: PhoAudiobook, InfoRe2, VietSpeech, viVoice, GigaSpeech2 (subset), VietSuperSpeech, Bud500, VLSP2020, LSVSC, ViMD, FPT FOSD, InfoRe1, FLEURS, Common Voice 17, LibriSpeech-100, ViMedCSS; card ghi đã lọc mọi câu test và dev"
+    cv17: *viegem
+    fleurs: *viegem
+    gigaspeech2: *viegem
+    lsvsc: *viegem
+    phoaudiobook: *viegem
+    vimd: *viegem
+  vietnote-zipformer-78m-streaming:
+    fleurs: &vietnote "card, mục Training data: The FLEURS and VIVOS train splits are included; card ghi không dùng VietMed và GigaSpeech2"
+    vivos: *vietnote
+    bud500: "README GitHub kaisye/vietnote-asr, mục Giấy phép và ghi công: một phần dữ liệu train (VIVOS, Bud500) có giấy phép CC BY-NC-SA"
+  zipformer-150m-cr-ctc-rnnt-6000h:
+    bud500: &zipformer150 "card: VLSP2020/2021/2023, VLSP2023-voting-pseudo-labeled, FPT, VIET_BUD500, VietSpeech, FLEURS, VietMed_Labeled, Sub-GigaSpeech2-Vi, ViVoice, Sub-PhoAudioBook"
+    fleurs: *zipformer150
+    gigaspeech2: *zipformer150
+    vietmed: *zipformer150
+    phoaudiobook: *zipformer150
+  phoasr-whisper-small:
+    bud500: &phoasr "bài báo PhoASR (Findings EACL 2026), mục 4 và bảng 2: PhoASR-3100h gồm VSV-1100, viVoice, BUD500, VLSP2020, Vietnam-Celeb, ViMD, LSVSC, FOSD, VietMed-L, VIVOS, CMV-vi-14; card ghi bản 3000h bỏ 100 giờ giấy phép CC-BY-NC-ND 4.0, mà theo bảng 1 chỉ ViMD (98,1 giờ) có giấy phép đó, nên không gắn cờ vimd"
+    cv17: *phoasr
+    lsvsc: *phoasr
+    vietmed: *phoasr
+    vivos: *phoasr
+  wav2vec2-base-vietnamese-250h:
+    vivos: "metadata của card (datasets): vlsp, vivos; văn bản card chỉ nói tinh chỉnh trên 250 giờ VLSP ASR, tiền huấn luyện trên 13.000 giờ YouTube không nhãn không nêu nguồn"
+# wav2vec2-large-vi-vlsp2020 không có dòng nào: card ghi tinh chỉnh trên 250 giờ VLSP ASR 2020 (không có trong
+# suite) và tiền huấn luyện trên 13.000 giờ YouTube không nhãn; card không nêu nguồn nào trùng suite.
+
+# Model mà card không nêu tên bộ dữ liệu train nào: không gắn cờ được, và cũng không khẳng định là sạch.
+undisclosed:
+  phowhisper-large: "card chỉ ghi 844 giờ, không nêu tên bộ; bài báo chưa được đối chiếu"
+  qwen3-asr-1.7b: "card không nêu tên bộ dữ liệu train"
+  cohere-transcribe-03-2026: "card không nêu tên bộ dữ liệu train"
+  vietasr-zipformer-68m: "card rỗng; theo bài báo là 70.000 giờ YouTube nhãn giả"
+  gemini-3.5-transcribe: "model API, không công bố"
+  elevenlabs-scribe-v2: "model API, không công bố"
+  qwen3-asr-0.6b: "card không nêu tên bộ dữ liệu train"
+  phowhisper-medium: "card chỉ ghi 844 giờ, không nêu tên bộ; bài báo chưa được đối chiếu"
+  phowhisper-small: "card chỉ ghi 844 giờ, không nêu tên bộ; bài báo chưa được đối chiếu"
+  phowhisper-base: "card chỉ ghi 844 giờ, không nêu tên bộ; bài báo chưa được đối chiếu"
+  phowhisper-tiny: "card chỉ ghi 844 giờ, không nêu tên bộ; bài báo chưa được đối chiếu"
+  whisper-large-v3: "card chỉ ghi 1 triệu giờ nhãn yếu và 4 triệu giờ nhãn giả, không nêu tên bộ"
+  whisper-large-v3-turbo: "card không nêu tên bộ dữ liệu train"
+  whisper-large-v2: "card không nêu tên bộ dữ liệu train"
+  whisper-medium: "card không nêu tên bộ dữ liệu train"
+  whisper-small: "card không nêu tên bộ dữ liệu train"
+  mai-transcribe-2: "model API, không công bố"
+  chunkformer-rnnt-large-vie: "card không nêu tên bộ dữ liệu train"
+  viet-asr-86m: "card không nêu tên bộ dữ liệu train"
+  nemotron-3.5-asr-streaming-0.6b: "card không nêu tên bộ dữ liệu train tiếng Việt"
+  erax-wow-turbo-v1.1: "card chỉ ghi khoảng 1.000 giờ (600.000 mẫu) của 11 ngôn ngữ, có dữ liệu của một công ty bảo hiểm, không nêu tên bộ"

@@ -1,0 +1,10 @@
+{
+  "model_id": "gipformer-1.5",
+  "chunk_s": 0.64,
+  "passed": false,
+  "reason": "adapter không có chế độ streaming",
+  "utterances": 0,
+  "required_syllables": 0,
+  "failures": [],
+  "param_count": 66567734
+}

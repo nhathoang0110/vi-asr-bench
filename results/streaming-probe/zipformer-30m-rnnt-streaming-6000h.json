@@ -1,0 +1,10 @@
+{
+  "model_id": "zipformer-30m-rnnt-streaming-6000h",
+  "chunk_s": 0.64,
+  "passed": true,
+  "reason": "văn bản trước T − c không đổi trên mọi câu thử",
+  "utterances": 20,
+  "required_syllables": 258,
+  "failures": [],
+  "param_count": 24873382
+}

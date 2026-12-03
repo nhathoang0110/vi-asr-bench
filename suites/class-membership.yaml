@@ -1,0 +1,164 @@
+# Bảng thành viên hạng nhanh/streaming. File này do scripts/build_class_membership.py sinh ra từ
+# results/streaming-probe/; đừng sửa tay. Tiêu chí của hạng nằm ở docs/benchmark-rules.md, mục 7.
+models:
+  chunkformer-large-vie:
+    in_class: false
+    param_count: 113852240
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  cohere-transcribe-03-2026:
+    in_class: false
+    param_count: 2065804048
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  eliana-asr-1.0-vi:
+    in_class: true
+    param_count: 352732525
+    streaming_probe:
+      chunk_s: 0.48
+      passed: true
+      reason: văn bản trước T − c không đổi trên mọi câu thử
+  erax-wow-turbo-v1.1:
+    in_class: false
+    param_count: 808878080
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  gipformer-1.5:
+    in_class: false
+    param_count: 66567734
+    streaming_probe:
+      chunk_s: 0.64
+      passed: false
+      reason: adapter không có chế độ streaming
+  nemotron-3.5-asr-streaming-0.6b:
+    in_class: false
+    param_count: 637997088
+    streaming_probe:
+      chunk_s: 0.56
+      passed: true
+      reason: văn bản trước T − c không đổi trên mọi câu thử
+  parakeet-ctc-0.6b-vi:
+    in_class: false
+    param_count: 608799745
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  phoasr-whisper-small:
+    in_class: false
+    param_count: 241734912
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  phowhisper-large:
+    in_class: false
+    param_count: 1543304960
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  phowhisper-medium:
+    in_class: false
+    param_count: 763857920
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  phowhisper-small:
+    in_class: false
+    param_count: 241734912
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  qwen3-asr-0.6b:
+    in_class: false
+    param_count: 938008576
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  qwen3-asr-1.7b:
+    in_class: false
+    param_count: 2349217408
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  viegem-asr:
+    in_class: true
+    param_count: 359337557
+    streaming_probe:
+      chunk_s: 0.48
+      passed: true
+      reason: văn bản trước T − c không đổi trên mọi câu thử
+  vietasr-zipformer-68m:
+    in_class: false
+    param_count: 66567734
+    streaming_probe:
+      chunk_s: 0.64
+      passed: false
+      reason: adapter không có chế độ streaming
+  vietnote-zipformer-78m-streaming:
+    in_class: true
+    param_count: 71571665
+    streaming_probe:
+      chunk_s: 0.64
+      passed: true
+      reason: văn bản trước T − c không đổi trên mọi câu thử
+  wav2vec2-base-vietnamese-250h:
+    in_class: false
+    param_count: 94456302
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  wav2vec2-large-vi-vlsp2020:
+    in_class: false
+    param_count: 318694114
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  whisper-large-v3:
+    in_class: false
+    param_count: 1543490560
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  whisper-large-v3-turbo:
+    in_class: false
+    param_count: 808878080
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  zipformer-150m-cr-ctc-rnnt-6000h:
+    in_class: false
+    param_count: 149326710
+    streaming_probe:
+      chunk_s: 0.48
+      passed: false
+      reason: adapter không có chế độ streaming
+  zipformer-30m-rnnt-6000h:
+    in_class: false
+    param_count: 24435158
+    streaming_probe:
+      chunk_s: 0.64
+      passed: false
+      reason: adapter không có chế độ streaming
+  zipformer-30m-rnnt-streaming-6000h:
+    in_class: true
+    param_count: 24873382
+    streaming_probe:
+      chunk_s: 0.64
+      passed: true
+      reason: văn bản trước T − c không đổi trên mọi câu thử

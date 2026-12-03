@@ -1,0 +1,9 @@
+# Môi trường của adapter Parakeet-CTC-0.6B tiếng Việt (NVIDIA). Model card ghi runtime NeMo 2.6.
+# torch dựng cho CUDA 12.6 để chạy được trên driver NVIDIA 575 (hỗ trợ tới CUDA 12.9).
+torch==2.14.1+cu126
+nemo-toolkit[asr]==2.6.2
+soundfile>=0.13
+# Phần lõi của harness (chính harness được cài riêng, không kéo phụ thuộc)
+jiwer>=3.0
+numpy>=1.26
+pyyaml>=6.0

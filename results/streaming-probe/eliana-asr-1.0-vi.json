@@ -1,0 +1,10 @@
+{
+  "model_id": "eliana-asr-1.0-vi",
+  "chunk_s": 0.48,
+  "passed": true,
+  "reason": "văn bản trước T − c không đổi trên mọi câu thử",
+  "utterances": 20,
+  "required_syllables": 253,
+  "failures": [],
+  "param_count": 352732525
+}

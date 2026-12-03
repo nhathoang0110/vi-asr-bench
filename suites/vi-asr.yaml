@@ -1,0 +1,249 @@
+# Suite test của benchmark ASR tiếng Việt.
+# Mỗi tập được ghim theo (repo, revision, split). Số câu mong đợi được đối chiếu khi tải;
+# lệch thì không sửa file này mà phải ra phiên bản suite mới kèm nhật ký.
+#
+# Hai trường dưới đây là phần duy nhất được phép điền sau khi luật đã ghim: số chính dùng để
+# xếp hạng (full hoặc digit_free) và ngày chọn. Xem docs/benchmark-rules.md.
+suite: vi-asr
+version: 1
+data_subdir: test
+primary_metric: full
+primary_metric_chosen_on: 2026-11-24
+sets:
+  bud500:
+    group: A
+    unit: bud500
+    repo: linhtran92/viet_bud500
+    revision: 4b30571f395781fddc3a4946fb378648f8572714
+    split: test
+    license: cc-by-nc-sa-4.0
+    gated: true
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 7500
+    source:
+      format: parquet
+      files: "data/test-*.parquet"
+      text_column: transcription
+      id_column: null
+      cluster_column: null
+  cv17:
+    # Bản sao của Common Voice 17.0; cụm bootstrap là người đọc (client_id).
+    group: A
+    unit: cv17
+    repo: fsicoli/common_voice_17_0
+    revision: 8262c16bf297c87a9cd88c51997c4758ed7a8ba2
+    split: test
+    license: cc0-1.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 1274
+    source:
+      format: common_voice
+      audio_archive: audio/vi/test/vi_test_0.tar
+      transcript: transcript/vi/test.tsv
+  fleurs:
+    # Tham chiếu là cột câu gốc (raw_transcription); cụm bootstrap là mã câu, vì một câu có nhiều người đọc.
+    group: A
+    unit: fleurs
+    repo: google/fleurs
+    revision: 70bb2e84b976b7e960aa89f1c648e09c59f894dd
+    split: test
+    license: cc-by-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 857
+    source:
+      format: fleurs
+      audio_archive: data/vi_vn/audio/test.tar.gz
+      transcript: data/vi_vn/test.tsv
+  gigaspeech2:
+    # Cụm bootstrap là phần đầu của mã câu (mã bản ghi nguồn).
+    group: A
+    unit: gigaspeech2
+    repo: speechcolab/gigaspeech2
+    revision: 8dc0d0e502b7e6d5649a13cd4b677cf10c0b21e3
+    split: test
+    license: "apache-2.0 trên card; điều khoản gate chỉ cho nghiên cứu phi thương mại"
+    gated: true
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 4422
+    source:
+      format: gigaspeech2
+      audio_archive: data/vi/test.tar.gz
+      transcript: data/vi/test.tsv
+  lsvsc:
+    # Split của bản sao trên Hugging Face, chưa đối chiếu được với split của bài báo gốc.
+    group: A
+    unit: lsvsc
+    repo: doof-ferb/LSVSC
+    revision: 269de0604fd94765648cbfcaed4341ef65a31e50
+    split: test
+    license: "cc-by-4.0 (theo bản sao)"
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 5683
+    source:
+      format: parquet
+      files: "data/test-*.parquet"
+      text_column: transcription
+      id_column: null
+      cluster_column: null
+  phoaudiobook:
+    # Cấm phân phối lại: chỉ công bố số lỗi từng câu, không công bố bản chép lời.
+    group: A
+    unit: phoaudiobook
+    repo: thivux/phoaudiobook
+    revision: f19f2410a0497c32f3dc8d9a054d1a14a255b9ee
+    split: test
+    license: "chỉ nghiên cứu và giáo dục, cấm phân phối lại"
+    gated: true
+    no_redistribution: true
+    publish_hyps: false
+    expected_utterances: 383
+    source:
+      format: parquet
+      files: "data/test-*.parquet"
+      text_column: text
+      id_column: null
+      cluster_column: speaker
+  vimd:
+    group: A
+    unit: vimd
+    repo: nguyendv02/ViMD_Dataset
+    revision: 3a5b30157034e7eadd5c75fae1a820c6f9383398
+    split: test
+    license: cc-by-nc-nd-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 2026
+    source:
+      format: parquet
+      files: "data/test-*.parquet"
+      text_column: text
+      id_column: filename
+      cluster_column: speakerID
+  vivos:
+    # Cụm bootstrap là người đọc (phần đầu của mã câu).
+    group: A
+    unit: vivos
+    repo: AILAB-VNUHCM/vivos
+    revision: 3cbfb2502e5e84776b4b778b020a09759f723f52
+    split: test
+    license: cc-by-nc-sa-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 760
+    source:
+      format: vivos
+      audio_archive: data/vivos.tar.gz
+      transcript: data/prompts-test.txt.gz
+  vietmed:
+    group: B
+    unit: vietmed
+    repo: leduckhai/VietMed
+    revision: f302146de79c5cbd6a7d14400fefa2c8cfda7738
+    split: test
+    license: mit
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 3437
+    source:
+      format: parquet
+      files: "data/test-*.parquet"
+      text_column: text
+      id_column: utterance_id
+      cluster_column: speaker_name
+  ggroup-tech:
+    # Bốn tập ggroup-* gộp thành một đơn vị (domain-block), tính theo tổng lỗi.
+    group: B
+    unit: domain-block
+    repo: g-group-ai-lab/vi-asr-tech-test
+    revision: 0b8c87452173239063fe389662c2f034307bedb6
+    split: test
+    license: cc-by-nc-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 508
+    source:
+      format: parquet
+      files: "data/test-*.parquet"
+      text_column: text
+      id_column: id
+      cluster_column: null
+  ggroup-finance:
+    group: B
+    unit: domain-block
+    repo: g-group-ai-lab/vi-asr-finance-test
+    revision: ebadeb02804de29423668802f797e5f563143da5
+    split: test
+    license: cc-by-nc-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 529
+    source:
+      format: parquet
+      files: "data/test-*.parquet"
+      text_column: text
+      id_column: id
+      cluster_column: null
+  ggroup-edu:
+    group: B
+    unit: domain-block
+    repo: g-group-ai-lab/vi-asr-edu-test
+    revision: 9a15ad66d229187c9acc1a5c5ea9811c2e27ddf7
+    split: test
+    license: cc-by-nc-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 495
+    source:
+      format: parquet
+      files: "data/test-*.parquet"
+      text_column: text
+      id_column: id
+      cluster_column: null
+  ggroup-pubadmin:
+    group: B
+    unit: domain-block
+    repo: g-group-ai-lab/vi-asr-pubadmin-test
+    revision: 40aabb05703f30cda255890aaf11f15be21a970f
+    split: test
+    license: cc-by-nc-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 515
+    source:
+      format: parquet
+      files: "data/test-*.parquet"
+      text_column: text
+      id_column: id
+      cluster_column: null
+  speech-massive:
+    group: B
+    unit: speech-massive
+    repo: FBK-MT/Speech-MASSIVE-test
+    revision: 2e6d34fb35e3ac7021980fb018e7894b151a5c8e
+    split: test
+    license: cc-by-nc-sa-4.0
+    gated: true
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 2974
+    source:
+      format: parquet
+      files: "vi-VN/test-*.parquet"
+      text_column: utt
+      id_column: id
+      cluster_column: speaker_id

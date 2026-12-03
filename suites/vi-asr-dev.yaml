@@ -1,0 +1,156 @@
+# Suite dev: dùng cho mọi quyết định trong lúc phát triển model (chọn checkpoint, chọn cấu hình).
+# Cùng lược đồ với vi-asr.yaml. Split dev của VietMed và Speech-MASSIVE nằm ở đây dù hai bộ
+# này thuộc nhóm B của suite test.
+suite: vi-asr-dev
+version: 1
+data_subdir: dev
+primary_metric: full
+primary_metric_chosen_on: 2026-11-24
+sets:
+  bud500-dev:
+    group: A
+    unit: bud500-dev
+    repo: linhtran92/viet_bud500
+    revision: 4b30571f395781fddc3a4946fb378648f8572714
+    split: validation
+    license: cc-by-nc-sa-4.0
+    gated: true
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 7500
+    source:
+      format: parquet
+      files: "data/validation-*.parquet"
+      text_column: transcription
+      id_column: null
+      cluster_column: null
+  cv17-dev:
+    group: A
+    unit: cv17-dev
+    repo: fsicoli/common_voice_17_0
+    revision: 8262c16bf297c87a9cd88c51997c4758ed7a8ba2
+    split: dev
+    license: cc0-1.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 641
+    source:
+      format: common_voice
+      audio_archive: audio/vi/dev/vi_dev_0.tar
+      transcript: transcript/vi/dev.tsv
+  fleurs-dev:
+    group: A
+    unit: fleurs-dev
+    repo: google/fleurs
+    revision: 70bb2e84b976b7e960aa89f1c648e09c59f894dd
+    split: dev
+    license: cc-by-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 361
+    source:
+      format: fleurs
+      audio_archive: data/vi_vn/audio/dev.tar.gz
+      transcript: data/vi_vn/dev.tsv
+  gigaspeech2-dev:
+    group: A
+    unit: gigaspeech2-dev
+    repo: speechcolab/gigaspeech2
+    revision: 8dc0d0e502b7e6d5649a13cd4b677cf10c0b21e3
+    split: dev
+    license: "apache-2.0 trên card; điều khoản gate chỉ cho nghiên cứu phi thương mại"
+    gated: true
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 6613
+    source:
+      format: gigaspeech2
+      audio_archive: data/vi/dev.tar.gz
+      transcript: data/vi/dev.tsv
+  lsvsc-dev:
+    group: A
+    unit: lsvsc-dev
+    repo: doof-ferb/LSVSC
+    revision: 269de0604fd94765648cbfcaed4341ef65a31e50
+    split: validation
+    license: "cc-by-4.0 (theo bản sao)"
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 5682
+    source:
+      format: parquet
+      files: "data/validation-*.parquet"
+      text_column: transcription
+      id_column: null
+      cluster_column: null
+  phoaudiobook-dev:
+    group: A
+    unit: phoaudiobook-dev
+    repo: thivux/phoaudiobook
+    revision: f19f2410a0497c32f3dc8d9a054d1a14a255b9ee
+    split: validation
+    license: "chỉ nghiên cứu và giáo dục, cấm phân phối lại"
+    gated: true
+    no_redistribution: true
+    publish_hyps: false
+    expected_utterances: 141
+    source:
+      format: parquet
+      files: "data/validation-*.parquet"
+      text_column: text
+      id_column: null
+      cluster_column: speaker
+  vimd-dev:
+    group: A
+    unit: vimd-dev
+    repo: nguyendv02/ViMD_Dataset
+    revision: 3a5b30157034e7eadd5c75fae1a820c6f9383398
+    split: valid
+    license: cc-by-nc-nd-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 1900
+    source:
+      format: parquet
+      files: "data/valid-*.parquet"
+      text_column: text
+      id_column: filename
+      cluster_column: speakerID
+  vietmed-dev:
+    group: B
+    unit: vietmed-dev
+    repo: leduckhai/VietMed
+    revision: f302146de79c5cbd6a7d14400fefa2c8cfda7738
+    split: dev
+    license: mit
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 2912
+    source:
+      format: parquet
+      files: "data/dev-*.parquet"
+      text_column: text
+      id_column: utterance_id
+      cluster_column: speaker_name
+  speech-massive-dev:
+    group: B
+    unit: speech-massive-dev
+    repo: FBK-MT/Speech-MASSIVE
+    revision: ff792febc16187a21e5bca38fb02a55daf91dc05
+    split: validation
+    license: cc-by-nc-sa-4.0
+    gated: false
+    no_redistribution: false
+    publish_hyps: true
+    expected_utterances: 2033
+    source:
+      format: parquet
+      files: "vi-VN/validation-*.parquet"
+      text_column: utt
+      id_column: id
+      cluster_column: speaker_id

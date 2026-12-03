@@ -1,0 +1,11 @@
+# Môi trường chung của các adapter Zipformer transducer (VietASR, Zipformer-30M, gipformer):
+# sherpa-onnx chạy CPU, không cần torch. Từ bản 1.13, thư viện native nằm trong sherpa-onnx-core,
+# nên ghim cả hai cùng phiên bản.
+sherpa-onnx==2.0.3
+sherpa-onnx-core==2.0.3
+huggingface_hub>=0.30
+soundfile>=0.13
+# Phần lõi của harness (chính harness được cài riêng, không kéo phụ thuộc)
+jiwer>=3.0
+numpy>=1.26
+pyyaml>=6.0

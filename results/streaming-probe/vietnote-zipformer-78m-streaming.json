@@ -1,0 +1,10 @@
+{
+  "model_id": "vietnote-zipformer-78m-streaming",
+  "chunk_s": 0.64,
+  "passed": true,
+  "reason": "văn bản trước T − c không đổi trên mọi câu thử",
+  "utterances": 20,
+  "required_syllables": 250,
+  "failures": [],
+  "param_count": 71571665
+}

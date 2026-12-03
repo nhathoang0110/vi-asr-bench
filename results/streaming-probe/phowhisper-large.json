@@ -1,0 +1,10 @@
+{
+  "model_id": "phowhisper-large",
+  "chunk_s": 0.48,
+  "passed": false,
+  "reason": "adapter không có chế độ streaming",
+  "utterances": 0,
+  "required_syllables": 0,
+  "failures": [],
+  "param_count": 1543304960
+}

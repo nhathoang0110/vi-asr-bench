@@ -1,0 +1,11 @@
+# Môi trường của adapter Nemotron-3.5-ASR-Streaming-0.6B (NVIDIA), chạy bằng transformers như model card
+# (Nemotron3_5Asr có trong transformers từ bản 5.13.0).
+# torch dựng cho CUDA 12.6 để chạy được trên driver NVIDIA 575 (hỗ trợ tới CUDA 12.9).
+torch==2.14.1+cu126
+transformers==5.24.0
+huggingface_hub>=1.0
+soundfile>=0.13
+# Phần lõi của harness (chính harness được cài riêng, không kéo phụ thuộc)
+jiwer>=3.0
+numpy>=1.26
+pyyaml>=6.0

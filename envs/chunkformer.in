@@ -1,0 +1,13 @@
+# Môi trường của adapter ChunkFormer-CTC-Large-Vie, dùng gói `chunkformer` trên PyPI như model card.
+# torch dựng cho CUDA 12.6 để chạy được trên driver NVIDIA 575 (hỗ trợ tới CUDA 12.9).
+torch==2.14.1+cu126
+# Gói chỉ dùng torchaudio.compliance.kaldi (phép tính torch thuần, chạy trên GPU qua torch).
+# Không có torchaudio cu126 nào khớp torch 2.14; bản 2.11.1 dựng theo ABI ổn định của torch
+# (khai torch>=2.11), và bản PyPI liên kết CUDA 13, nên dùng bản CPU không liên kết CUDA.
+torchaudio @ https://download-r2.pytorch.org/whl/cpu/torchaudio-2.11.1%2Bcpu-py3-none-manylinux_2_28_x86_64.whl
+chunkformer==1.2.2
+soundfile>=0.13
+# Phần lõi của harness (chính harness được cài riêng, không kéo phụ thuộc)
+jiwer>=3.0
+numpy>=1.26
+pyyaml>=6.0
