@@ -1,73 +1,97 @@
+<div align="center">
+
 # vi-asr-bench
 
-Bộ công cụ (harness) đánh giá có tính tái lập cho các mô hình nhận dạng giọng nói tiếng Việt: mọi model đều được chấm bằng một lệnh, trên cùng bộ test, cùng audio đầu vào và cùng bộ chuẩn hóa văn bản.
+**A reproducible evaluation harness for Vietnamese speech recognition**
 
-Luật chấm đầy đủ nằm ở [docs/benchmark-rules.md](docs/benchmark-rules.md). Bảng kết quả của 28 hệ thống nằm ở [results/tables/vi-asr-suite-v1.md](results/tables/vi-asr-suite-v1.md).
+**English** · [Tiếng Việt](README.vi.md)
 
-## English overview
+[![License: Apache 2.0](https://img.shields.io/badge/code-Apache%202.0-blue)](LICENSE)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
+![Test sets: 14](https://img.shields.io/badge/test%20sets-14-orange)
+![Systems: 28](https://img.shields.io/badge/systems%20re--run-28-orange)
 
-`vi-asr-bench` is a reproducible evaluation harness for Vietnamese speech recognition. Every model is run on the same 16 kHz audio of the same test sets and scored with the same text normaliser, with WER counted per syllable. Streaming models are also checked with a look-ahead probe, so a model only counts as streaming if its output never depends on audio that has not arrived yet.
+</div>
 
-- Suite `vi-asr`: 14 public test sets in 11 scoring units. Group A is 8 common public test sets; Group B is VietMed, four domain test sets scored as one unit, and Speech-MASSIVE.
-- Results for 28 systems, re-run with this harness: [results/tables/vi-asr-suite-v1.md](results/tables/vi-asr-suite-v1.md). Per-utterance transcripts are in `results/hyps/` (PhoAudiobook only has per-utterance error counts in `results/errors/`, because its licence forbids redistributing the text).
-- Rules (in Vietnamese): [docs/benchmark-rules.md](docs/benchmark-rules.md).
+Every model is scored with one command, on the same test sets, the same 16 kHz audio and the same text normaliser. The scoring code, the suite definitions and the rules are frozen by hash, so a number in the table can be traced back to the exact code that produced it.
+
+- **Leaderboard:** [results/tables/vi-asr-suite-v1.md](results/tables/vi-asr-suite-v1.md): 28 systems (open models and commercial APIs), offline and streaming.
+- **Rules:** [docs/benchmark-rules.md](docs/benchmark-rules.md) (in Vietnamese): normalisation, scoring, model classes, the streaming check and how test sets may be used.
+- **Transcripts:** every system's per-utterance output is in `results/hyps/`, so the whole table can be rescored without running any model.
+
+## Contents
+
+- [Test suite](#test-suite)
+- [How models are scored](#how-models-are-scored)
+- [Quick start](#quick-start)
+- [Running a model](#running-a-model)
+- [Adding a model](#adding-a-model)
+- [Repository layout](#repository-layout)
+- [License](#license)
+
+## Test suite
+
+The `vi-asr` suite has 14 public test sets in 11 scoring units, in two groups.
+
+| Group | Unit | Test set | Utterances | Licence |
+|:---:|---|---|---:|---|
+| A | `bud500` | [Bud500](https://huggingface.co/datasets/linhtran92/viet_bud500) | 7,500 | CC BY-NC-SA 4.0 |
+| A | `cv17` | [Common Voice 17](https://huggingface.co/datasets/fsicoli/common_voice_17_0) | 1,274 | CC0 1.0 |
+| A | `fleurs` | [FLEURS](https://huggingface.co/datasets/google/fleurs) | 857 | CC BY 4.0 |
+| A | `gigaspeech2` | [GigaSpeech 2](https://huggingface.co/datasets/speechcolab/gigaspeech2) | 4,422 | Apache 2.0; gated, non-commercial research terms |
+| A | `lsvsc` | [LSVSC](https://huggingface.co/datasets/doof-ferb/LSVSC) | 5,683 | CC BY 4.0 (as stated on the copy) |
+| A | `phoaudiobook` | [PhoAudiobook](https://huggingface.co/datasets/thivux/phoaudiobook) | 383 | research and education only, no redistribution |
+| A | `vimd` | [ViMD](https://huggingface.co/datasets/nguyendv02/ViMD_Dataset) | 2,026 | CC BY-NC-ND 4.0 |
+| A | `vivos` | [VIVOS](https://huggingface.co/datasets/AILAB-VNUHCM/vivos) | 760 | CC BY-NC-SA 4.0 |
+| B | `vietmed` | [VietMed](https://huggingface.co/datasets/leduckhai/VietMed) (medical) | 3,437 | MIT |
+| B | `domain-block` | g-group [tech](https://huggingface.co/datasets/g-group-ai-lab/vi-asr-tech-test), [finance](https://huggingface.co/datasets/g-group-ai-lab/vi-asr-finance-test), [education](https://huggingface.co/datasets/g-group-ai-lab/vi-asr-edu-test), [public administration](https://huggingface.co/datasets/g-group-ai-lab/vi-asr-pubadmin-test) | 2,047 | CC BY-NC 4.0 |
+| B | `speech-massive` | [Speech-MASSIVE](https://huggingface.co/datasets/FBK-MT/Speech-MASSIVE-test) (voice-assistant commands) | 2,974 | CC BY-NC-SA 4.0 |
+
+**Group A** is eight widely used public test sets. **Group B** is out-of-domain and domain-specific speech; the four g-group domain sets are pooled into one unit (errors summed over all four). A group score is the mean WER of its units, and is only reported when every unit has a result.
+
+The `vi-asr-dev` suite holds the matching dev sets, for model development.
+
+## How models are scored
+
+- **Normalisation.** References and outputs go through the same normaliser: Unicode NFC, lower-casing, digits written out as Vietnamese words by fixed rules, every non-letter character turned into a space, unified tone-mark placement, and equivalent spoken number forms merged.
+- **WER per syllable.** The unit is the syllable. A set's WER is total errors over total reference syllables. Each result is reported two ways: `full` (every utterance) and `digit_free` (only utterances whose reference has no digits).
+- **Decoding.** Open models use their authors' default decoding, with no external language model. Commercial APIs are reference points.
+- **Streaming check.** A model counts as streaming only if `vi_asr_bench/probe_streaming.py` shows that its output at each chunk never depends on audio that has not arrived yet. Each model is tested at the chunk size its authors released.
+- **Confidence intervals.** `eval.py --compare` runs a paired bootstrap on the difference of group means (10,000 resamples, clustered by speaker or recording where the manifest has one).
+- **Training overlap.** `suites/train-overlap.yaml` records, from each model's own card, which test sources it was trained on. The table marks those cells with †; the flag never changes a score.
+
+## Quick start
 
 ```bash
-pip install -e ".[data,dev]"
-python scripts/download_test_sets.py --suite vi-asr      # needed before any scoring
-python eval.py --suite vi-asr --rescore-only              # rescore the published transcripts
-scripts/setup_adapter_env.sh eliana                       # needs uv; see the note on lock files below
-scripts/run_model.sh eliana-asr-1.0-vi --suite vi-asr --mode offline
-scripts/run_model.sh eliana-asr-1.0-vi --suite vi-asr --mode streaming-0.48
-```
-
-The lock files in `envs/` target Linux x86_64 (manylinux_2_28), Python 3.12 and CUDA 12.6. On other platforms, install the harness and the model's own package in a fresh environment instead (for Eliana: `pip install -e . eliana-asr==1.0.0`).
-
-## Bộ test
-
-Suite `vi-asr` gồm 14 tập, chia thành hai nhóm:
-
-- **Nhóm A** (8 tập test công khai phổ biến): Bud500, Common Voice 17, FLEURS, GigaSpeech2, LSVSC, PhoAudiobook, ViMD, VIVOS.
-- **Nhóm B** (ngoài miền và chuyên ngành): VietMed (y tế); bốn tập chuyên ngành (công nghệ, tài chính, giáo dục, hành chính công) gộp chung thành một đơn vị tính điểm; Speech-MASSIVE (câu lệnh cho trợ lý ảo).
-
-Suite `vi-asr-dev` gồm các tập dev tương ứng, dùng trong quá trình phát triển model.
-
-Mỗi kết quả được báo cáo theo hai cách tính điểm: `full` (mọi câu, chữ số trong văn bản được đổi thành chữ) và `digit_free` (chỉ gồm những câu mà nhãn tham chiếu không có chữ số).
-
-## Cài đặt
-
-```bash
+git clone https://github.com/nhathoang0110/vi-asr-bench
+cd vi-asr-bench
 pip install -e ".[data,dev]"
 pytest
 ```
 
-## Tải dữ liệu
-
-Harness không phân phối lại audio hay nhãn tham chiếu. Script dưới đây tải từng tập từ nguồn gốc theo đúng revision đã cố định, chuyển audio về FLAC mono 16 kHz và tạo `manifest.jsonl`:
+The harness does not redistribute audio or references. Download each set from its source, at a pinned revision; audio is converted to 16 kHz mono FLAC with a `manifest.jsonl`:
 
 ```bash
-export VI_ASR_BENCH_DATA=/đường/dẫn/dữ-liệu      # mặc định: ./data
+export VI_ASR_BENCH_DATA=/path/to/data          # default: ./data
 python scripts/download_test_sets.py --suite vi-asr
 python scripts/download_test_sets.py --suite vi-asr --only fleurs vivos
 ```
 
-Bốn tập yêu cầu cấp quyền truy cập (gated: Bud500, GigaSpeech2, PhoAudiobook, Speech-MASSIVE test): bấm chấp nhận điều khoản trên trang dataset, rồi đăng nhập bằng `hf auth login` với cùng tài khoản đó.
+Four sets are gated on Hugging Face (Bud500, GigaSpeech 2, PhoAudiobook, Speech-MASSIVE test): accept the terms on each dataset page, then log in with `hf auth login`.
 
-## Chấm lại kết quả đã công bố
-
-Kết quả nhận dạng từng câu của mỗi model nằm ở `results/hyps/<model>/<chế độ>/<tập>.jsonl`, nên có thể chấm điểm lại mà không cần chạy lại model:
+Rescore the published transcripts (needs the downloaded references):
 
 ```bash
-python eval.py --suite vi-asr --rescore-only                     # bảng tổng hợp mọi model (cần tải dữ liệu trước)
-python eval.py --suite vi-asr --compare model-a model-b          # khoảng tin cậy bootstrap theo cặp
-python check_win_rule.py --model <id>                            # kiểm tra năm điều kiện của luật thắng
+python eval.py --suite vi-asr --rescore-only                  # the full table
+python eval.py --suite vi-asr --compare model-a model-b       # paired bootstrap CI
+python check_win_rule.py --model <model-id>                   # the class rule of docs/benchmark-rules.md
 ```
 
-PhoAudiobook cấm phân phối lại nội dung, nên với tập này harness chỉ công bố số lỗi của từng câu ở `results/errors/`; bảng xếp hạng vẫn tính lại được từ các file này.
+PhoAudiobook's licence forbids redistributing its text, so for that set only per-utterance error counts are published, in `results/errors/`. The table can still be rebuilt from them.
 
-## Chạy một model
+## Running a model
 
-Mỗi model có một adapter trong `vi_asr_bench/adapters/` và một môi trường Python riêng, cài từ file lock (có mã băm từng gói) trong `envs/`:
+Each model has an adapter in `vi_asr_bench/adapters/` and its own Python environment, installed from a hash-pinned lock file in `envs/`:
 
 ```bash
 scripts/setup_adapter_env.sh phowhisper
@@ -75,9 +99,10 @@ scripts/run_model.sh phowhisper-large --suite vi-asr
 python eval.py --model phowhisper-large --suite vi-asr --rescore-only
 ```
 
-Nếu lượt chạy bị ngắt, chạy lại cùng lệnh để tiếp tục: các câu đã có kết quả sẽ được bỏ qua.
+An interrupted run resumes where it stopped: utterances that already have output are skipped.
 
-`scripts/setup_adapter_env.sh` cần [uv](https://docs.astral.sh/uv/). Các file lock trong `envs/` được khóa cho Linux x86_64 (manylinux_2_28), Python 3.12 và CUDA 12.6; trên nền tảng khác, cài harness và gói của model vào một môi trường riêng.
+> [!NOTE]
+> `scripts/setup_adapter_env.sh` needs [uv](https://docs.astral.sh/uv/). The lock files target Linux x86_64 (manylinux_2_28), Python 3.12 and CUDA 12.6. On other platforms, install the harness and the model's own package in a fresh environment.
 
 ### Eliana-ASR-1.0-vi
 
@@ -87,25 +112,41 @@ scripts/run_model.sh eliana-asr-1.0-vi --suite vi-asr --mode offline
 scripts/run_model.sh eliana-asr-1.0-vi --suite vi-asr --mode streaming-0.48
 ```
 
-Adapter `vi_asr_bench/adapters/eliana.py` dùng gói `eliana-asr==1.0.0` và revision Hugging Face đã ghim; đây là đường tái lập cho người ngoài. Kết quả của Eliana trong `results/` được chấm từ checkpoint xuất ra, mà `model.safetensors` đóng gói lại không mất mát (đã so từng tensor), cùng cách cắt câu dài 28 giây và cùng mặt nạ chunk 0,48 giây. Toàn bộ suite chưa được chạy lại qua adapter công khai.
+The adapter `vi_asr_bench/adapters/eliana.py` loads the [`eliana-asr`](https://pypi.org/project/eliana-asr/) package (1.0.0) and the released weights at a pinned Hugging Face revision; it is the public way to reproduce Eliana's rows. The published Eliana results were scored from the exported checkpoint that the released `model.safetensors` re-packs losslessly (every tensor compared), with the same 28-second long-audio split and the same 0.48-second chunk mask. The full suite has not yet been re-run through the public adapter.
 
-Nhật ký chấm test của Eliana (luật, mục 11): các tập test được chấm đúng một lần.
+Test-set log (rules, section 11): Eliana's test sets were scored exactly once.
 
-| Ngày | Chế độ | Checkpoint | Lý do |
+| Date | Modes | Checkpoint | Reason |
 |---|---|---|---|
-| 2026-12-02 | offline, streaming-0.48 | checkpoint xuất ra mà `model.safetensors` của bản phát hành đóng gói lại không mất mát | chấm bản phát hành, sau khi cấu hình và checkpoint đã được chọn trên suite dev |
+| 2026-12-02 | offline, streaming-0.48 | the exported checkpoint that the released `model.safetensors` re-packs losslessly | scoring the release, after the configuration and checkpoint were chosen on the dev suite |
 
-## Thêm một model
+## Adding a model
 
-1. Viết một lớp kế thừa `vi_asr_bench.adapters.base.Adapter` với đúng một phương thức:
+1. Subclass `vi_asr_bench.adapters.base.Adapter` and implement one method:
    `transcribe_waveforms(waveforms, sample_rate=16000, streaming_chunk_s=None) -> list[str]`.
-   Khai báo `param_count`, và `supports_streaming = True` nếu model có chế độ streaming chính thức.
-2. Đăng ký model trong `vi_asr_bench/adapters/__init__.py`, thêm `envs/<tên>.in` và tạo file lock (lệnh nằm ở đầu `scripts/setup_adapter_env.sh`).
-3. Với model có streaming, chạy bài kiểm tra streaming tiêu chuẩn trước khi chấm toàn bộ suite:
+   Set `param_count`, and `supports_streaming = True` if the model has an official streaming mode.
+2. Register the model in `vi_asr_bench/adapters/__init__.py`, add `envs/<name>.in` and generate its lock file (the command is at the top of `scripts/setup_adapter_env.sh`).
+3. For a streaming model, run the standard streaming check before scoring the suite:
    `scripts/run_model.sh --probe <model-id> --chunk 0.48`.
 
-Bộ chuẩn hóa, cách chấm, định nghĩa suite và văn bản luật đã được cố định bằng mã băm (`suites/FROZEN.sha256`, kiểm tra bằng `python scripts/compute_frozen_hash.py --check`). Khi thêm model, không được sửa các file này.
+The normaliser, scoring, suite definitions and rules text are pinned by hash in `suites/FROZEN.sha256` (check with `python scripts/compute_frozen_hash.py --check`). Adding a model must not change these files.
 
-## Giấy phép
+## Repository layout
 
-Mã nguồn của harness được phát hành theo [Apache License 2.0](LICENSE). Giấy phép này chỉ áp dụng cho mã nguồn; audio và nhãn của các tập test thuộc giấy phép của từng bộ dữ liệu gốc, và harness không phân phối lại chúng.
+```text
+eval.py                     run and/or score a suite
+check_win_rule.py           check the class rule for one model
+docs/benchmark-rules.md     the rules (Vietnamese)
+suites/                     suite definitions, class membership, training-overlap flags, frozen hashes
+vi_asr_bench/               normaliser, scoring, streaming probe, adapters
+envs/                       per-adapter dependency specs and hash-pinned lock files
+scripts/                    data download, adapter environments, table building
+results/hyps/               per-utterance transcripts of every system
+results/errors/             per-utterance error counts (PhoAudiobook)
+results/streaming-probe/    streaming check results
+results/tables/             the leaderboard
+```
+
+## License
+
+The harness code is released under the [Apache License 2.0](LICENSE). It covers the code only: audio and references of each test set remain under that dataset's own licence, and the harness does not redistribute them. Model outputs in `results/` are published for evaluation and research.
