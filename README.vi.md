@@ -9,13 +9,13 @@
 [![License: Apache 2.0](https://img.shields.io/badge/code-Apache%202.0-blue)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Test sets: 14](https://img.shields.io/badge/test%20sets-14-orange)
-![Systems: 28](https://img.shields.io/badge/systems%20re--run-28-orange)
+![Systems: 28](https://img.shields.io/badge/systems%20re--run-31-orange)
 
 </div>
 
 Mọi model được chấm bằng một lệnh, trên cùng bộ test, cùng audio 16 kHz và cùng bộ chuẩn hóa văn bản. Mã chấm điểm, định nghĩa suite và văn bản luật được cố định bằng mã băm, nên mỗi con số trong bảng đều truy ngược được về đúng đoạn mã đã tạo ra nó.
 
-- **Bảng xếp hạng:** [results/tables/vi-asr-suite-v1.md](results/tables/vi-asr-suite-v1.md): 28 hệ thống (model mở và API thương mại), cả offline lẫn streaming.
+- **Bảng xếp hạng:** [results/tables/vi-asr-suite-v1.md](results/tables/vi-asr-suite-v1.md): 31 hệ thống (model mở và API thương mại), cả offline lẫn streaming, chấm theo luật phiên bản 1.2.
 - **Luật:** [docs/benchmark-rules.md](docs/benchmark-rules.md): chuẩn hóa, cách chấm, hạng model, phép kiểm streaming và quy định dùng tập test.
 - **Bản chép lời:** kết quả từng câu của mọi hệ thống nằm ở `results/hyps/`, nên chấm lại được cả bảng mà không cần chạy model nào.
 
@@ -104,21 +104,24 @@ Nếu lượt chạy bị ngắt, chạy lại cùng lệnh để tiếp tục: 
 > [!NOTE]
 > `scripts/setup_adapter_env.sh` cần [uv](https://docs.astral.sh/uv/). Các file lock được khóa cho Linux x86_64 (manylinux_2_28), Python 3.12 và CUDA 12.6. Trên nền tảng khác, cài harness và gói của model vào một môi trường riêng.
 
-### Eliana-ASR-1.0-vi
+### Eliana-ASR
 
 ```bash
 scripts/setup_adapter_env.sh eliana
-scripts/run_model.sh eliana-asr-1.0-vi --suite vi-asr --mode offline
-scripts/run_model.sh eliana-asr-1.0-vi --suite vi-asr --mode streaming-0.48
+scripts/run_model.sh eliana-asr-2.0-vi --suite vi-asr --mode offline
+scripts/run_model.sh eliana-asr-2.0-vi --suite vi-asr --mode streaming-0.48
 ```
 
-Adapter `vi_asr_bench/adapters/eliana.py` dùng gói [`eliana-asr`](https://pypi.org/project/eliana-asr/) (1.0.0) và trọng số đã phát hành theo revision Hugging Face đã ghim; đây là cách công khai để tái lập các hàng của Eliana. Kết quả Eliana đã công bố được chấm từ checkpoint xuất ra, mà `model.safetensors` của bản phát hành đóng gói lại không mất mát (đã so từng tensor), cùng cách cắt audio dài 28 giây và cùng mặt nạ chunk 0,48 giây. Toàn bộ suite chưa được chạy lại qua adapter công khai.
+Thay `eliana-asr-2.0-vi` bằng `eliana-asr-1.0-vi` để chạy bản đầu tiên.
+
+Adapter `vi_asr_bench/adapters/eliana.py` dùng gói [`eliana-asr`](https://pypi.org/project/eliana-asr/) (2.0.0, đọc được cả hai bản) và trọng số đã phát hành theo revision Hugging Face đã ghim; đây là cách công khai để tái lập các hàng của Eliana. Kết quả Eliana đã công bố được chấm từ checkpoint xuất ra, mà `model.safetensors` của bản phát hành đóng gói lại không mất mát (đã so từng tensor), cùng cách cắt audio dài 28 giây và cùng mặt nạ chunk 0,48 giây. Toàn bộ suite chưa được chạy lại qua adapter công khai.
 
 Nhật ký chấm test (luật, mục 11): các tập test của Eliana được chấm đúng một lần.
 
 | Ngày | Chế độ | Checkpoint | Lý do |
 |---|---|---|---|
-| 2026-12-02 | offline, streaming-0.48 | checkpoint xuất ra mà `model.safetensors` của bản phát hành đóng gói lại không mất mát | chấm bản phát hành, sau khi cấu hình và checkpoint đã được chọn trên suite dev |
+| 2026-12-02 | offline, streaming-0.48 | Eliana-ASR-1.0-vi: checkpoint xuất ra mà `model.safetensors` của bản phát hành đóng gói lại không mất mát | chấm bản phát hành, sau khi cấu hình và checkpoint đã được chọn trên suite dev |
+| 2026-12-14 | offline, streaming-0.48 | Eliana-ASR-2.0-vi: checkpoint xuất ra mà `model.safetensors` của bản phát hành đóng gói lại không mất mát, kèm mức phạt blank trong `config.json` | chấm bản phát hành, sau khi cấu hình, checkpoint và mức phạt blank đã được chọn trên suite dev |
 
 ## Thêm một model
 

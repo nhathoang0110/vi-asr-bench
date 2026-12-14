@@ -9,13 +9,13 @@
 [![License: Apache 2.0](https://img.shields.io/badge/code-Apache%202.0-blue)](LICENSE)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)
 ![Test sets: 14](https://img.shields.io/badge/test%20sets-14-orange)
-![Systems: 28](https://img.shields.io/badge/systems%20re--run-28-orange)
+![Systems: 28](https://img.shields.io/badge/systems%20re--run-31-orange)
 
 </div>
 
 Every model is scored with one command, on the same test sets, the same 16 kHz audio and the same text normaliser. The scoring code, the suite definitions and the rules are frozen by hash, so a number in the table can be traced back to the exact code that produced it.
 
-- **Leaderboard:** [results/tables/vi-asr-suite-v1.md](results/tables/vi-asr-suite-v1.md): 28 systems (open models and commercial APIs), offline and streaming.
+- **Leaderboard:** [results/tables/vi-asr-suite-v1.md](results/tables/vi-asr-suite-v1.md): 31 systems (open models and commercial APIs), offline and streaming, scored under rules version 1.2.
 - **Rules:** [docs/benchmark-rules.md](docs/benchmark-rules.md) (in Vietnamese): normalisation, scoring, model classes, the streaming check and how test sets may be used.
 - **Transcripts:** every system's per-utterance output is in `results/hyps/`, so the whole table can be rescored without running any model.
 
@@ -104,21 +104,24 @@ An interrupted run resumes where it stopped: utterances that already have output
 > [!NOTE]
 > `scripts/setup_adapter_env.sh` needs [uv](https://docs.astral.sh/uv/). The lock files target Linux x86_64 (manylinux_2_28), Python 3.12 and CUDA 12.6. On other platforms, install the harness and the model's own package in a fresh environment.
 
-### Eliana-ASR-1.0-vi
+### Eliana-ASR
 
 ```bash
 scripts/setup_adapter_env.sh eliana
-scripts/run_model.sh eliana-asr-1.0-vi --suite vi-asr --mode offline
-scripts/run_model.sh eliana-asr-1.0-vi --suite vi-asr --mode streaming-0.48
+scripts/run_model.sh eliana-asr-2.0-vi --suite vi-asr --mode offline
+scripts/run_model.sh eliana-asr-2.0-vi --suite vi-asr --mode streaming-0.48
 ```
 
-The adapter `vi_asr_bench/adapters/eliana.py` loads the [`eliana-asr`](https://pypi.org/project/eliana-asr/) package (1.0.0) and the released weights at a pinned Hugging Face revision; it is the public way to reproduce Eliana's rows. The published Eliana results were scored from the exported checkpoint that the released `model.safetensors` re-packs losslessly (every tensor compared), with the same 28-second long-audio split and the same 0.48-second chunk mask. The full suite has not yet been re-run through the public adapter.
+Replace `eliana-asr-2.0-vi` with `eliana-asr-1.0-vi` for the first release.
+
+The adapter `vi_asr_bench/adapters/eliana.py` loads the [`eliana-asr`](https://pypi.org/project/eliana-asr/) package (2.0.0, which reads both releases) and the released weights at a pinned Hugging Face revision; it is the public way to reproduce Eliana's rows. The published Eliana results were scored from the exported checkpoint that the released `model.safetensors` re-packs losslessly (every tensor compared), with the same 28-second long-audio split and the same 0.48-second chunk mask. The full suite has not yet been re-run through the public adapter.
 
 Test-set log (rules, section 11): Eliana's test sets were scored exactly once.
 
 | Date | Modes | Checkpoint | Reason |
 |---|---|---|---|
-| 2026-12-02 | offline, streaming-0.48 | the exported checkpoint that the released `model.safetensors` re-packs losslessly | scoring the release, after the configuration and checkpoint were chosen on the dev suite |
+| 2026-12-02 | offline, streaming-0.48 | Eliana-ASR-1.0-vi: the exported checkpoint that the released `model.safetensors` re-packs losslessly | scoring the release, after the configuration and checkpoint were chosen on the dev suite |
+| 2026-12-14 | offline, streaming-0.48 | Eliana-ASR-2.0-vi: the exported checkpoint that the released `model.safetensors` re-packs losslessly, with the blank penalty in its `config.json` | scoring the release, after the configuration, checkpoint and blank penalty were chosen on the dev suite |
 
 ## Adding a model
 

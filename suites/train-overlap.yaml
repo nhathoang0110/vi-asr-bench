@@ -31,6 +31,16 @@ overlaps:
     phoaudiobook: *eliana
     vimd: *eliana
     vivos: *eliana
+  eliana-asr-2.0-vi:
+    bud500: &eliana2 "model card (Training data): split train của cả 8 nguồn nhóm A; câu train trùng tập test hoặc dev (theo văn bản và dấu vân tay audio) đã bị loại"
+    cv17: *eliana2
+    fleurs: *eliana2
+    gigaspeech2: *eliana2
+    lsvsc: *eliana2
+    phoaudiobook: *eliana2
+    vimd: *eliana2
+    vivos: *eliana2
+    vietmed: "model card (Training data): split train có nhãn của VietMed và nhãn giả trên phần không nhãn của VietMed; không dùng split test hay dev"
   gipformer-1.5:
     domain-block: "bốn tập chuyên ngành do chính nhóm làm model này phát hành; tác giả không công bố dữ liệu train"
   viegem-asr:

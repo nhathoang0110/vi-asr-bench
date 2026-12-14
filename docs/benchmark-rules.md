@@ -1,4 +1,4 @@
-# Luật benchmark ASR tiếng Việt (suite `vi-asr`, luật phiên bản 1.1)
+# Luật benchmark ASR tiếng Việt (suite `vi-asr`, luật phiên bản 1.2)
 
 Tài liệu này là một phần của bộ luật đã ghim: mã băm của nó nằm trong `suites/FROZEN.sha256`. Mọi thay đổi về sau phải ra phiên bản suite mới kèm nhật ký, không sửa tại chỗ.
 
@@ -66,6 +66,7 @@ Số chính dùng để xếp hạng và xét luật thắng (`primary_metric`) 
 - Chế độ chính là `offline`: model nhận cả câu, dùng cách giải mã mặc định của tác giả, không dùng mô hình ngôn ngữ ngoài. Audio dài hơn giới hạn của model được xử lý theo cách tác giả hướng dẫn. Cách giải mã của từng model nằm trong adapter của nó. Với Eliana-ASR, cách giải mã mặc định là CTC greedy.
 - Kết quả có mô hình ngôn ngữ ngoài, nếu có, được báo ở cột riêng và không tham gia xếp hạng hay luật thắng.
 - Chế độ `streaming-<c>`: model chép lời theo chunk dài `c` giây và chỉ được nhìn trước tối đa một chunk. Mỗi cỡ chunk có đúng một tên, viết gọn: `streaming-0.48`, `streaming-1`.
+- Ở chế độ streaming, sau khi hết audio harness chỉ đưa thêm lặng vừa đủ để model giải mã hết phần audio có lời: với model cần ngữ cảnh phải cho mỗi chunk, là tới hết chunk chứa khung cuối của câu cộng ngữ cảnh phải đó. Harness không đưa thêm chunk toàn lặng nào sau đó, vì lặng số tuyệt đối không có trong audio thật và có thể làm model phát ra chữ không có trong câu. Cách kết câu của từng model nằm trong adapter của nó.
 
 ## 7. Hạng nhanh/streaming
 
@@ -126,3 +127,4 @@ Luật thắng chỉ so trong hạng. Model ngoài hạng vẫn có mặt trong 
 
 - **1.0** (tag `suite-v1`, ghim trước khi có kết quả train đầu tiên): điều kiện 5 so với một model đối chứng chỉ định trước, chạy lại ở `streaming-0.48`.
 - **1.1** (tag `suite-v1.1`, 2026-12-02): điều kiện 5 so với model stream được tốt nhất còn lại trong hạng thay cho model chỉ định trước; model đó bị bỏ khỏi suite và bảng kết quả theo quyết định của chủ dự án, không vì điểm số. Bộ test, chuẩn hóa, cách tính điểm, tiêu chí hạng và các điều kiện 1–4 giữ nguyên. Thay đổi được làm sau khi model ứng viên đã chấm test; model ứng viên vượt model bị bỏ ở mọi điều kiện, và điều kiện 5 mới không dễ hơn điều kiện cũ vì nó so với model tốt nhất còn lại thay vì một model cố định.
+- **1.2** (tag `suite-v1.2`, 2026-12-06): quy định cách kết câu ở chế độ streaming (mục 6). Trước đó, adapter của các model Zipformer chạy bằng sherpa-onnx đưa thêm một chunk cộng 0,3 giây lặng sau câu; chunk lặng thừa đó làm model chèn chữ ở cuối câu và làm điểm streaming của chúng kém đi (đo trên dev nhóm A: 0,15–0,42 điểm tùy model và cỡ chunk). Các hàng chạy qua đường streaming của những model này trên test được chấm lại theo luật mới; mọi model khác, kể cả model ứng viên đã chấm test, không đổi vì cách kết câu của chúng không đổi. Bộ test, chuẩn hóa, cách tính điểm, tiêu chí hạng và các điều kiện thắng giữ nguyên. Thay đổi chỉ có thể làm đối thủ tốt lên, nên không làm luật thắng dễ hơn cho model ứng viên.

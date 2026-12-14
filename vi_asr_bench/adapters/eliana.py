@@ -1,4 +1,4 @@
-"""Eliana-ASR-1.0-vi, chạy bằng gói `eliana-asr` (PyPI) với trọng số trên Hugging Face.
+"""Eliana-ASR-1.0-vi và Eliana-ASR-2.0-vi, chạy bằng gói `eliana-asr` (PyPI) với trọng số trên Hugging Face.
 
 Một bộ trọng số cho cả hai chế độ. Chế độ offline cho reader thấy cả câu; chế độ streaming chạy cả
 câu một lần với mặt nạ attention theo chunk 0,48 giây (12 khung encoder 40 ms), nên logit của một
@@ -44,3 +44,10 @@ class ElianaAsr10Vi(Adapter):
             chunk_frames = round(streaming_chunk_s * _FRAMES_PER_SECOND)
         pieces = self._asr.decode_waveforms(waveforms, chunk_frames=chunk_frames, batch_seconds=self.batch_seconds)
         return [self._asr._join(item) for item in pieces]
+
+
+class ElianaAsr20Vi(ElianaAsr10Vi):
+    """Bản 2.0: cùng cách gọi; mức phạt blank cố định đọc từ `config.json` của repo, gói áp nó ở cả hai chế độ."""
+    model_id = "eliana-asr-2.0-vi"
+    hf_repo = "nhathoangdev/Eliana-ASR-2.0-vi"
+    revision = "7215286ed2d112a70132a7aff0bbd10c60111d8b"

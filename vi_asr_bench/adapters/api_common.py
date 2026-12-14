@@ -72,6 +72,8 @@ class ApiAdapter(Adapter):
 
     def __init__(self, ledger: Ledger | None = None) -> None:
         self.ledger = ledger or Ledger()
+        # Một lượt chạy có thể khai mục đích khác "benchmark" qua biến môi trường.
+        self.purpose = os.environ.get("VI_ASR_BENCH_PURPOSE") or self.purpose
 
     @abstractmethod
     def send(self, audio: bytes, seconds: float) -> tuple[str, float | None]:

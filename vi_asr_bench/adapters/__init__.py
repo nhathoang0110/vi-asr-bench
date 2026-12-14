@@ -29,7 +29,10 @@ REGISTRY: dict[str, Entry] = {
     "elevenlabs-scribe-v2": Entry("vi_asr_bench.adapters.api_elevenlabs:ElevenLabsScribeV2", "api"),
     "mai-transcribe-2": Entry("vi_asr_bench.adapters.api_azure_mai:MaiTranscribe2", "api"),
     "cohere-transcribe-03-2026": Entry("vi_asr_bench.adapters.cohere_transcribe:CohereTranscribe", "cohere"),
+    "cohere-transcribe-2.0": Entry("vi_asr_bench.adapters.cohere_transcribe_2:CohereTranscribe2", "cohere2"),
+    "cohere-transcribe-2.0-nano": Entry("vi_asr_bench.adapters.cohere_transcribe_2:CohereTranscribe2Nano", "cohere2"),
     "parakeet-ctc-0.6b-vi": Entry("vi_asr_bench.adapters.parakeet_ctc_vi:ParakeetCtcVi", "parakeet"),
+    "parakeet-tdt-0.6b-v3-vi": Entry("vi_asr_bench.adapters.parakeet_tdt_vi:ParakeetTdtVi", "parakeet"),
     "chunkformer-large-vie": Entry("vi_asr_bench.adapters.chunkformer:ChunkFormerLargeVie", "chunkformer"),
     "vietasr-zipformer-68m": Entry("vi_asr_bench.adapters.vietasr:VietAsrZipformer", "sherpa-onnx"),
     "zipformer-30m-rnnt-6000h": Entry("vi_asr_bench.adapters.zipformer_30m:Zipformer30M", "sherpa-onnx"),
@@ -59,6 +62,7 @@ REGISTRY: dict[str, Entry] = {
                                              "nemotron"),
     "viet-asr-86m": Entry("vi_asr_bench.adapters.viet_asr:VietAsr86M", "sherpa-onnx"),
     "eliana-asr-1.0-vi": Entry("vi_asr_bench.adapters.eliana:ElianaAsr10Vi", "eliana"),
+    "eliana-asr-2.0-vi": Entry("vi_asr_bench.adapters.eliana:ElianaAsr20Vi", "eliana"),
 }
 
 try:  # Sổ đăng ký bổ sung tùy chọn, nạp thêm nếu có.

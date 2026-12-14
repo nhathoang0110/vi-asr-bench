@@ -24,14 +24,35 @@ import numpy as np
 from .base import SAMPLE_RATE, Adapter
 
 FEATURE_DIM = 80
-#: Khoảng lặng thêm vào sau câu ở chế độ streaming, ngoài một chunk, để bộ giải mã xử lý hết
-#: chunk cuối (chunk cuối cần thêm 13 khung đặc trưng, tức 0,13 giây, ở bên phải). Demo của tác
-#: giả chỉ thêm 0,3 giây, không đủ cho chunk từ 0,64 giây trở lên. Đây là lặng, không phải audio
-#: thật, nên không cho model nhìn trước thêm gì.
-TAIL_PADDING_S = 0.3
+#: Ở chế độ streaming, encoder Zipformer của icefall giải mã một chunk khi đã có đủ chunk đó cộng
+#: 13 khung đặc trưng (0,13 giây) ở bên phải. Sau câu, adapter chỉ thêm lặng vừa đủ để chunk chứa
+#: khung có lời cuối cùng được giải mã: tới hết chunk đó, cộng 13 khung và một khung dự phòng cho
+#: cách bộ tính đặc trưng làm tròn ở cuối. Không đưa thêm chunk lặng nào: encoder ONNX không che phần
+#: đệm, nên một chunk toàn lặng số tuyệt đối có thể làm model phát ra chữ không có trong audio. Luật
+#: 1.2 của benchmark thay cách cũ (một chunk cộng 0,3 giây lặng) bằng cách này.
+RIGHT_CONTEXT_FRAMES = 13
+FRAME_SHIFT_SAMPLES = SAMPLE_RATE // 100
+#: Lớp conv đầu của encoder Zipformer cần ít nhất 9 khung đặc trưng (0,09 giây); audio ngắn hơn làm onnxruntime báo
+#: lỗi kích thước. Ở chế độ offline, audio ngắn hơn được thêm lặng vào cuối cho vừa đủ 9 khung và không hơn, cũng vì
+#: lý do trên: thêm 0,3 giây lặng đã đủ để có model phát ra chữ không có trong audio.
+MIN_ENCODER_FRAMES = 9
 #: Khi cắt câu quá dài: tìm cửa sổ 0,2 giây có năng lượng thấp nhất, bắt đầu từ giây thứ 20 của đoạn.
 CUT_SEARCH_FROM_S = 20.0
 CUT_WINDOW_S = 0.2
+
+
+def tail_padding_samples(num_samples: int, chunk_s: float) -> int:
+    """Số mẫu lặng thêm vào sau một câu dài `num_samples` mẫu ở chế độ streaming chunk `chunk_s` giây."""
+    frames = (num_samples + FRAME_SHIFT_SAMPLES // 2) // FRAME_SHIFT_SAMPLES  # snip_edges=false
+    chunk_frames = round(chunk_s * 100)
+    chunks = -(-frames // chunk_frames)
+    return (chunk_frames * chunks + RIGHT_CONTEXT_FRAMES + 1 - frames) * FRAME_SHIFT_SAMPLES
+
+
+def pad_to_encoder_minimum(waveform: np.ndarray) -> np.ndarray:
+    """Thêm lặng vào cuối audio ngắn hơn `MIN_ENCODER_FRAMES` khung; audio đủ dài được trả về nguyên vẹn."""
+    missing = MIN_ENCODER_FRAMES * FRAME_SHIFT_SAMPLES - len(waveform)
+    return waveform if missing <= 0 else np.concatenate([waveform, np.zeros(missing, np.float32)])
 
 
 def split_at_quiet(waveform: np.ndarray, max_seconds: float) -> list[np.ndarray]:
@@ -145,7 +166,7 @@ class SherpaTransducer(Adapter):
             parts = []
             for piece in pieces:
                 stream = self._offline.create_stream()
-                stream.accept_waveform(SAMPLE_RATE, piece)
+                stream.accept_waveform(SAMPLE_RATE, pad_to_encoder_minimum(piece))
                 self._offline.decode_stream(stream)
                 parts.append(stream.result.text.strip())
             texts.append(" ".join(part for part in parts if part))
@@ -164,9 +185,8 @@ class SherpaTransducer(Adapter):
                 if start < len(waveform):
                     stream.accept_waveform(SAMPLE_RATE, waveform[start:start + step])
             self._decode_ready(recognizer, streams)
-        tail = np.zeros(round((chunk_s + TAIL_PADDING_S) * SAMPLE_RATE), dtype=np.float32)
-        for stream in streams:
-            stream.accept_waveform(SAMPLE_RATE, tail)
+        for stream, waveform in zip(streams, waveforms):
+            stream.accept_waveform(SAMPLE_RATE, np.zeros(tail_padding_samples(len(waveform), chunk_s), np.float32))
             stream.input_finished()
         self._decode_ready(recognizer, streams)
         return [recognizer.get_result(stream).strip() for stream in streams]

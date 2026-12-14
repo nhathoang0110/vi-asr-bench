@@ -88,6 +88,14 @@ def test_eliana_package_adapter_pins_a_full_commit():
     assert len(ElianaAsr10Vi.revision) == 40 and int(ElianaAsr10Vi.revision, 16) >= 0
 
 
+def test_eliana_2_adapter_pins_its_own_repo_and_commit():
+    from vi_asr_bench.adapters.eliana import ElianaAsr10Vi, ElianaAsr20Vi
+
+    assert ElianaAsr20Vi.model_id == "eliana-asr-2.0-vi"
+    assert ElianaAsr20Vi.hf_repo == "nhathoangdev/Eliana-ASR-2.0-vi"
+    assert len(ElianaAsr20Vi.revision) == 40 and ElianaAsr20Vi.revision != ElianaAsr10Vi.revision
+
+
 @pytest.mark.parametrize("chunk", [0.16, 0.64, 1.0])
 def test_eliana_accepts_only_the_trained_chunk(chunk):
     from vi_asr_bench.adapters.eliana import ElianaAsr10Vi

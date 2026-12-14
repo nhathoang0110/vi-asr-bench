@@ -5,7 +5,8 @@ import pytest
 
 from vi_asr_bench.adapters import load_adapter
 from vi_asr_bench.adapters.base import SAMPLE_RATE
-from vi_asr_bench.adapters.sherpa_transducer import TAIL_PADDING_S, SherpaTransducer, TransducerFiles, split_at_quiet
+from vi_asr_bench.adapters.sherpa_transducer import (
+    SherpaTransducer, TransducerFiles, pad_to_encoder_minimum, split_at_quiet, tail_padding_samples)
 from vi_asr_bench.adapters.zipformer_30m import Zipformer30M, Zipformer30MStreaming
 
 
@@ -69,16 +70,25 @@ def test_offline_uses_offline_checkpoint_and_strips_text():
     assert adapter.transcribe_waveforms(waves) == [f"x/offline {SAMPLE_RATE}", "x/offline 8000"]
 
 
+def test_offline_audio_shorter_than_the_encoder_minimum_is_padded_to_exactly_nine_frames():
+    adapter = Fake()
+    waves = [np.ones(1000, np.float32), np.ones(1440, np.float32), np.ones(1441, np.float32)]
+    assert adapter.transcribe_waveforms(waves) == ["x/offline 1440", "x/offline 1440", "x/offline 1441"]
+    padded = pad_to_encoder_minimum(waves[0])
+    assert padded.dtype == np.float32 and (padded[:1000] == 1).all() and not padded[1000:].any()
+    assert pad_to_encoder_minimum(waves[1]) is waves[1]
+
+
 def test_streaming_uses_the_checkpoint_of_that_chunk_and_never_buffers_more_than_one_chunk():
     adapter = Fake()
     waves = [np.zeros(5 * SAMPLE_RATE + 123, np.float32), np.zeros(SAMPLE_RATE, np.float32)]
     texts = adapter.transcribe_waveforms(waves, streaming_chunk_s=0.32)
-    tail = round((0.32 + TAIL_PADDING_S) * SAMPLE_RATE)
-    assert texts == [f"x/chunk16 {5 * SAMPLE_RATE + 123 + tail}", f"x/chunk16 {SAMPLE_RATE + tail}"]
+    tails = [tail_padding_samples(len(wave), 0.32) for wave in waves]
+    assert texts == [f"x/chunk16 {5 * SAMPLE_RATE + 123 + tails[0]}", f"x/chunk16 {SAMPLE_RATE + tails[1]}"]
     recognizer = adapter._online[0.32]
     assert recognizer.online and all(stream.finished for stream in recognizer.streams)
     # Trước phần đệm cuối câu, bộ giải mã không bao giờ giữ quá một chunk chưa xử lý.
-    assert max(stream.max_backlog for stream in recognizer.streams) <= max(round(0.32 * SAMPLE_RATE), tail)
+    assert max(stream.max_backlog for stream in recognizer.streams) <= max(round(0.32 * SAMPLE_RATE), *tails)
 
 
 def test_unsupported_chunk_is_refused_with_the_supported_list():
@@ -139,7 +149,7 @@ class StreamingOnly(Fake):
 
 def test_streaming_only_model_transcribes_offline_with_its_configured_chunk_checkpoint():
     adapter = StreamingOnly()
-    tail = round((0.64 + TAIL_PADDING_S) * SAMPLE_RATE)
+    tail = tail_padding_samples(SAMPLE_RATE, 0.64)
     assert adapter.transcribe_waveforms([np.zeros(SAMPLE_RATE, np.float32)]) == [f"x/chunk32 {SAMPLE_RATE + tail}"]
     assert adapter._offline is None and list(adapter._online) == [0.64]
 
@@ -197,3 +207,15 @@ def test_offline_limit_decodes_each_piece_separately_and_joins_the_text():
 def test_viet_asr_limits_offline_audio_to_what_its_encoder_accepts():
     from vi_asr_bench.adapters.viet_asr import VietAsr86M
     assert VietAsr86M.max_offline_seconds == 40.0
+
+
+@pytest.mark.parametrize("chunk_s", [0.32, 0.48, 0.64, 1.28])
+@pytest.mark.parametrize("num_samples", [1, 159, 160, 16_000, 16_080, 81_123])
+def test_tail_padding_reaches_the_right_context_of_the_last_chunk_and_no_further(chunk_s, num_samples):
+    frames = (num_samples + 80) // 160
+    chunk_frames = round(chunk_s * 100)
+    tail = tail_padding_samples(num_samples, chunk_s)
+    total = frames + tail // 160
+    assert tail % 160 == 0
+    # Chunk cuối chứa khung có lời được giải mã đủ ngữ cảnh phải, và không có chunk toàn lặng nào sau nó.
+    assert (total - 14) % chunk_frames == 0 and total - 14 >= frames > total - 14 - chunk_frames
